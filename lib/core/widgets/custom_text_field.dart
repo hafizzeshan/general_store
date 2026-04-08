@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../values/app_colors.dart';
 import '../values/app_styles.dart';
 
@@ -15,6 +16,7 @@ class CustomTextField extends StatelessWidget {
   final bool readOnly;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
+  final int maxLines;
 
   const CustomTextField({
     super.key,
@@ -29,6 +31,7 @@ class CustomTextField extends StatelessWidget {
     this.readOnly = false,
     this.inputFormatters,
     this.maxLength,
+    this.maxLines = 1,
   });
 
   @override
@@ -44,50 +47,52 @@ class CustomTextField extends StatelessWidget {
       validator: validator,
       inputFormatters: inputFormatters,
       maxLength: maxLength,
-      cursorHeight: 20,
-      style: AppStyles.textBody.copyWith(
-        color: AppColors.textColorPrimary,
-        fontSize: 15,
+      maxLines: maxLines,
+      cursorHeight: 18,
+      cursorColor: AppColors.emerald,
+      style: GoogleFonts.inter(
+        color: AppColors.textPrimary,
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
       ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: AppStyles.bodyText.copyWith(
-          color: AppColors.TEXT_MUTED.withValues(alpha: 0.8),
+        hintStyle: GoogleFonts.inter(
+          color: AppColors.textMuted,
           fontSize: 14,
         ),
         labelText: labelText,
-        prefixIcon:
-            prefixIcon != null ? Icon(prefixIcon, color: AppColors.primary) : null,
-        suffixIcon: suffixIcon,
-        labelStyle: AppStyles.bodyText.copyWith(
-          color: AppColors.textColorPrimary,
+        labelStyle: GoogleFonts.inter(
+          color: AppColors.textSecondary,
           fontSize: 14,
         ),
+        prefixIcon: prefixIcon != null
+            ? Icon(prefixIcon, color: AppColors.textMuted, size: 20)
+            : null,
+        suffixIcon: suffixIcon,
         filled: true,
-        fillColor: readOnly ? AppColors.tabBackground : AppColors.surface,
+        fillColor: readOnly ? AppColors.bgSection : AppColors.bgCard,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppStyles.radiusMd),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppStyles.radiusMd),
-          borderSide: BorderSide(
-            color: AppColors.champagne.withValues(alpha: 0.2),
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppStyles.radiusMd),
-          borderSide: const BorderSide(color: AppColors.champagne, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.emerald, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppStyles.radiusMd),
-          borderSide: const BorderSide(color: AppColors.colorError),
+          borderSide: const BorderSide(color: AppColors.error),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
+          horizontal: 16,
           vertical: 14,
         ),
+        counterText: '',
       ),
     );
   }

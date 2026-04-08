@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'app/bindings/app_binding.dart';
+import 'app/data/services/storage_service.dart';
+import 'app/data/services/api_service.dart';
 import 'app/routes/app_pages.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/logger.dart';
@@ -27,6 +29,12 @@ void main() async {
 
 Future<void> initServices() async {
   Logger.info('Starting services...');
-  // TODO: Initialize services (API, Storage, etc.)
+
+  final storage = StorageService();
+  await storage.init();
+  Get.put<StorageService>(storage);
+
+  Get.put<ApiService>(ApiService());
+
   Logger.success('All services started');
 }

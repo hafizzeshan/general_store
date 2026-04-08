@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:general_store/core/widgets/custom_text.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../values/app_colors.dart';
 import '../values/app_styles.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -30,20 +31,21 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return AppBar(
       systemOverlayStyle: systemOverlayStyle ?? SystemUiOverlayStyle.dark,
       leadingWidth: showBackButton ? 56 : 0,
-      title: CustomText(
+      title: Text(
         title,
-        fontSize: size.width * 0.05,
-        fontWeight: FontWeight.bold,
-        color: textColor ?? Colors.black,
-        fontFamily: 'Playfair Display',
+        style: GoogleFonts.inter(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: textColor ?? AppColors.textPrimary,
+        ),
       ),
       centerTitle: centerTitle,
-      backgroundColor: backgroundColor,
+      backgroundColor: backgroundColor ?? Colors.transparent,
       elevation: elevation,
+      scrolledUnderElevation: 0,
       leading: leading ??
           (showBackButton && Navigator.canPop(context)
               ? Align(
@@ -51,35 +53,23 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   child: GestureDetector(
                     onTap: () => Get.back(),
                     child: Container(
-                      width: 40,
-                      height: 40,
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppStyles.radiusSm),
-                        border:
-                            Border.all(color: Colors.grey.withValues(alpha: 0.2)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                        color: AppColors.bgCard,
+                        borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: const Icon(
                         Icons.arrow_back,
-                        size: 20,
-                        color: Colors.black,
+                        size: 18,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
                 )
               : null),
       actions: actions,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
-      ),
     );
   }
 

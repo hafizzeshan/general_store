@@ -4,119 +4,143 @@ class AppColors {
   AppColors._();
 
   // ============================================================================
-  // G STORE DESIGN SYSTEM - COLOR PALETTE
+  // G STORE DESIGN SYSTEM - POS PROFESSIONAL PALETTE
   // ============================================================================
-  static const Color pearl = Color(0xFFFDFBF7);
-  static const Color cream = Color(0xFFF8F6F1);
-  static const Color champagne = Color(0xFFD4AF37);
-  static const Color champagneLight = Color(0xFFE5C158);
-  static const Color bronze = Color(0xFFCD7F32);
-  static const Color charcoal = Color(0xFF2C2C2E);
-  static const Color charcoalLight = Color(0xFF3C3C3E);
-  static const Color stone = Color(0xFFE8E3D5);
-  static const Color warmGrey = Color(0xFFC8C3B8);
 
-  // Semantic Colors
-  static const Color colorSuccess = Color(0xFF4A7C2C);
-  static const Color colorWarning = Color(0xFFC49A3A);
-  static const Color colorError = Color(0xFFB85450);
-  static const Color colorInfo = Color(0xFF5B8FC4);
+  // Primary Greens
+  static const Color emerald = Color(0xFF16A34A);
+  static const Color emeraldDark = Color(0xFF166534);
+  static const Color emeraldLight = Color(0xFFDCFCE7);
+  static const Color emeraldMuted = Color(0xFF4ADE80);
+
+  // Backgrounds
+  static const Color bgMain = Color(0xFFF1F5F9);
+  static const Color bgCard = Color(0xFFFFFFFF);
+  static const Color bgSection = Color(0xFFF8FAFC);
+  static const Color bgDark = Color(0xFF0F172A);
+  static const Color bgDarkCard = Color(0xFF1E293B);
 
   // Text Colors
-  static const Color textColorPrimary = Color(0xFF1A1A1C);
-  static const Color textColorSecondary = Color(0xFF5C5850);
-  static const Color textColorTertiary = Color(0xFF8B8680);
-  static const Color textColorInverse = Color(0xFFFDFBF7);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF64748B);
+  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color textInverse = Color(0xFFFFFFFF);
+
+  // Borders & Dividers
+  static const Color border = Color(0xFFE2E8F0);
+  static const Color borderFocus = Color(0xFF16A34A);
+  static const Color divider = Color(0xFFF1F5F9);
+
+  // Semantic Colors
+  static const Color success = Color(0xFF16A34A);
+  static const Color error = Color(0xFFDC2626);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color info = Color(0xFF3B82F6);
+
+  // Semantic Light Backgrounds
+  static const Color successLight = Color(0xFFDCFCE7);
+  static const Color errorLight = Color(0xFFFEE2E2);
+  static const Color warningLight = Color(0xFFFEF3C7);
+  static const Color infoLight = Color(0xFFDBEAFE);
+
+  // Shadows
+  static const Color shadowLight = Color(0x0A000000);
+  static const Color shadowMedium = Color(0x14000000);
 
   // ============================================================================
-  // CONSTANTS ALIASES
+  // ALIASES (backwards compat with existing widgets)
   // ============================================================================
-  static const Color PRIMARY_GOLD = champagne;
-  static const Color GOLD_SECONDARY = bronze;
-  static const Color GOLD_LIGHT = Color(0x1AD4AF37);
+  static const Color primary = emerald;
+  static const Color primaryLight = emeraldLight;
+  static const Color primaryDark = emeraldDark;
+  static const Color secondary = textPrimary;
 
-  static const Color BG_APP = pearl;
-  static const Color BG_CARD = Colors.white;
-  static const Color BG_SECTION = cream;
+  static const Color background = bgMain;
+  static const Color surface = bgCard;
 
-  static const Color BG_APP_DARK = charcoal;
-  static const Color BG_CARD_DARK = charcoalLight;
+  static const Color champagne = emerald;
+  static const Color champagneLight = emeraldMuted;
+  static const Color bronze = emeraldDark;
 
-  static const Color TEXT_PRIMARY = textColorPrimary;
-  static const Color TEXT_SECONDARY = textColorSecondary;
-  static const Color TEXT_MUTED = textColorTertiary;
-  static const Color TEXT_INVERTED = textColorInverse;
+  static const Color BG_APP = bgMain;
+  static const Color BG_CARD = bgCard;
+  static const Color BG_SECTION = bgSection;
+  static const Color BG_APP_DARK = bgDark;
+  static const Color BG_CARD_DARK = bgDarkCard;
 
-  static const Color BORDER_DEFAULT = Color(0x33D4AF37);
-  static const Color BORDER_FOCUS = champagne;
-  static const Color BORDER_DARK = Color(0x4DD4AF37);
+  static const Color TEXT_PRIMARY = textPrimary;
+  static const Color TEXT_SECONDARY = textSecondary;
+  static const Color TEXT_MUTED = textMuted;
+  static const Color TEXT_INVERTED = textInverse;
 
-  static const Color SUCCESS = colorSuccess;
-  static const Color WARNING = colorWarning;
-  static const Color ERROR = colorError;
-  static const Color INFO = colorInfo;
+  static const Color PRIMARY_GOLD = emerald;
+  static const Color GOLD_SECONDARY = emeraldDark;
+  static const Color GOLD_LIGHT = Color(0x1A16A34A);
 
-  static const Color SHADOW_SOFT = Color(0x1AD4AF37);
-  static const Color SHADOW_MEDIUM = Color(0x1ED4AF37);
+  static const Color BORDER_DEFAULT = border;
+  static const Color BORDER_FOCUS = borderFocus;
+  static const Color BORDER_DARK = Color(0x4D16A34A);
 
-  // Compatibility Aliases
-  static const Color primary = champagne;
-  static const Color primaryLight = champagneLight;
-  static const Color primaryDark = bronze;
-  static const Color secondary = textColorPrimary;
+  static const Color SUCCESS = success;
+  static const Color WARNING = warning;
+  static const Color ERROR = error;
+  static const Color INFO = info;
 
-  static const Color background = pearl;
-  static const Color surface = Colors.white;
+  static const Color SHADOW_SOFT = Color(0x0A16A34A);
+  static const Color SHADOW_MEDIUM = Color(0x1416A34A);
 
-  static const Color textPrimary = textColorPrimary;
-  static const Color textSecondary = textColorSecondary;
-  static const Color textLight = textColorTertiary;
+  static const Color colorSuccess = success;
+  static const Color colorWarning = warning;
+  static const Color colorError = error;
+  static const Color colorInfo = info;
 
-  static const Color goldGradientStart = champagne;
-  static const Color goldGradientEnd = bronze;
+  static const Color textColorPrimary = textPrimary;
+  static const Color textColorSecondary = textSecondary;
+  static const Color textColorTertiary = textMuted;
+  static const Color textColorInverse = textInverse;
 
-  static const Color premiumGradientStart = champagne;
-  static const Color premiumGradientEnd = bronze;
+  static const Color lightBackground = bgMain;
+  static const Color lightSurface = bgCard;
+  static const Color lightOnBackground = textPrimary;
+  static const Color lightOnSurface = textPrimary;
 
-  static const Color warmGradientStart = champagneLight;
-  static const Color warmGradientEnd = champagne;
+  static const Color darkBackground = bgDark;
+  static const Color darkSurface = bgDarkCard;
+  static const Color darkOnBackground = Color(0xFFF8FAFC);
+  static const Color darkOnSurface = Color(0xFFE2E8F0);
 
-  static const Color lightGradientStart = Colors.white;
-  static const Color lightGradientEnd = pearl;
+  static const Color tabBackground = bgSection;
+  static const Color tabInactive = textMuted;
 
-  static const Color lightBackground = pearl;
-  static const Color lightSurface = Colors.white;
-  static const Color lightOnBackground = textColorPrimary;
-  static const Color lightOnSurface = textColorPrimary;
+  static const Color pearl = bgMain;
+  static const Color cream = bgSection;
+  static const Color charcoal = bgDark;
+  static const Color charcoalLight = bgDarkCard;
+  static const Color stone = border;
+  static const Color warmGrey = Color(0xFFCBD5E1);
 
-  static const Color darkBackground = charcoal;
-  static const Color darkSurface = charcoalLight;
-  static const Color darkOnBackground = pearl;
-  static const Color darkOnSurface = cream;
+  static const Color goldGradientStart = emerald;
+  static const Color goldGradientEnd = emeraldDark;
+  static const Color premiumGradientStart = emerald;
+  static const Color premiumGradientEnd = emeraldDark;
+  static const Color warmGradientStart = emeraldMuted;
+  static const Color warmGradientEnd = emerald;
+  static const Color lightGradientStart = bgCard;
+  static const Color lightGradientEnd = bgMain;
 
-  static const Color tabBackground = cream;
-  static const Color tabInactive = textColorTertiary;
-
-  static const Color error = colorError;
-  static const Color errorLight = Color(0xFFFFEBEE);
-  static const Color success = colorSuccess;
-  static const Color warning = colorWarning;
-  static const Color info = colorInfo;
-
-  static const Color border = BORDER_DEFAULT;
-  static const Color divider = Color(0xFFEEEEEE);
+  static const Color errorLightAlias = errorLight;
 
   static Color withOpacity(Color color, double opacity) {
     return color.withValues(alpha: opacity);
   }
 
   static Color shadow(double opacity) {
-    return champagne.withValues(alpha: opacity);
+    return emerald.withValues(alpha: opacity);
   }
 
   static LinearGradient get primaryGradient {
     return const LinearGradient(
-      colors: [champagne, bronze],
+      colors: [emerald, emeraldDark],
       begin: Alignment.centerLeft,
       end: Alignment.centerRight,
     );

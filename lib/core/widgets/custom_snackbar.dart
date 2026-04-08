@@ -9,14 +9,14 @@ class CustomSnackBar {
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.ERROR,
+      backgroundColor: AppColors.error,
       colorText: Colors.white,
-      icon: const Icon(Icons.error_outline, color: Colors.white),
+      icon: const Icon(Icons.error_outline, color: Colors.white, size: 22),
       margin: const EdgeInsets.all(AppStyles.spaceMd),
-      borderRadius: 12,
+      borderRadius: AppStyles.radiusMd,
       duration: const Duration(seconds: 4),
       isDismissible: true,
-      forwardAnimationCurve: Curves.easeOutBack,
+      forwardAnimationCurve: Curves.easeOutCubic,
     );
   }
 
@@ -25,14 +25,14 @@ class CustomSnackBar {
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.SUCCESS,
+      backgroundColor: AppColors.emeraldDark,
       colorText: Colors.white,
-      icon: const Icon(Icons.check_circle_outline, color: Colors.white),
+      icon: const Icon(Icons.check_circle_outline, color: Colors.white, size: 22),
       margin: const EdgeInsets.all(AppStyles.spaceMd),
-      borderRadius: 12,
+      borderRadius: AppStyles.radiusMd,
       duration: const Duration(seconds: 3),
       isDismissible: true,
-      forwardAnimationCurve: Curves.easeOutBack,
+      forwardAnimationCurve: Curves.easeOutCubic,
     );
   }
 
@@ -41,14 +41,14 @@ class CustomSnackBar {
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.INFO,
-      colorText: AppColors.TEXT_PRIMARY,
-      icon: const Icon(Icons.info_outline, color: AppColors.TEXT_PRIMARY),
+      backgroundColor: AppColors.info,
+      colorText: Colors.white,
+      icon: const Icon(Icons.info_outline, color: Colors.white, size: 22),
       margin: const EdgeInsets.all(AppStyles.spaceMd),
-      borderRadius: 12,
+      borderRadius: AppStyles.radiusMd,
       duration: const Duration(seconds: 3),
       isDismissible: true,
-      forwardAnimationCurve: Curves.easeOutBack,
+      forwardAnimationCurve: Curves.easeOutCubic,
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../data/services/auth_service.dart';
 import '../routes/app_pages.dart';
 import '../../core/values/app_strings.dart';
 import '../../core/widgets/custom_snackbar.dart';
@@ -7,6 +8,8 @@ import '../../core/widgets/custom_snackbar.dart';
 class ForgotPasswordController extends GetxController {
   late TextEditingController emailController;
   final isLoading = false.obs;
+
+  final AuthService _authService = AuthService();
 
   @override
   void onInit() {
@@ -30,8 +33,7 @@ class ForgotPasswordController extends GetxController {
     try {
       isLoading.value = true;
 
-      // TODO: Implement API call
-      await Future.delayed(const Duration(seconds: 2));
+      await _authService.forgotPassword(email: email);
 
       CustomSnackBar.showSuccess(
         message: '${AppStrings.otpSent} $email',
@@ -42,7 +44,7 @@ class ForgotPasswordController extends GetxController {
         'isForgotPassword': true,
       });
     } catch (e) {
-      CustomSnackBar.showError(message: AppStrings.otpSendFailed);
+      CustomSnackBar.showError(message: e.toString());
     } finally {
       isLoading.value = false;
     }

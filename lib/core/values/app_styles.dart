@@ -6,7 +6,7 @@ class AppStyles {
   AppStyles._();
 
   // ============================================================================
-  // DESIGN SYSTEM - SPACING
+  // SPACING
   // ============================================================================
   static const double spaceXs = 4.0;
   static const double spaceSm = 8.0;
@@ -17,94 +17,131 @@ class AppStyles {
   static const double space3Xl = 64.0;
 
   // ============================================================================
-  // DESIGN SYSTEM - BORDER RADIUS
+  // BORDER RADIUS
   // ============================================================================
-  static const double radiusSm = 12.0;
-  static const double radiusMd = 16.0;
-  static const double radiusLg = 20.0;
-  static const double radiusXl = 28.0;
+  static const double radiusXs = 6.0;
+  static const double radiusSm = 8.0;
+  static const double radiusMd = 12.0;
+  static const double radiusLg = 16.0;
+  static const double radiusXl = 20.0;
   static const double radiusFull = 9999.0;
 
   // ============================================================================
-  // DESIGN SYSTEM - TYPOGRAPHY
+  // TYPOGRAPHY - Clean sans-serif (Inter)
   // ============================================================================
-  static TextStyle get textH1 => GoogleFonts.cormorantGaramond(
-        fontSize: 48,
-        height: 56 / 48,
-        fontWeight: FontWeight.bold,
-        letterSpacing: -0.02 * 48,
-        color: AppColors.textColorPrimary,
+  static TextStyle get textH1 => GoogleFonts.inter(
+        fontSize: 32,
+        height: 40 / 32,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        color: AppColors.textPrimary,
       );
 
-  static TextStyle get textH2 => GoogleFonts.cormorantGaramond(
-        fontSize: 36,
-        height: 44 / 36,
-        fontWeight: FontWeight.bold,
-        letterSpacing: -0.01 * 36,
-        color: AppColors.textColorPrimary,
+  static TextStyle get textH2 => GoogleFonts.inter(
+        fontSize: 26,
+        height: 34 / 26,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+        color: AppColors.textPrimary,
       );
 
-  static TextStyle get textH3 => GoogleFonts.cormorantGaramond(
-        fontSize: 28,
-        height: 36 / 28,
+  static TextStyle get textH3 => GoogleFonts.inter(
+        fontSize: 22,
+        height: 30 / 22,
         fontWeight: FontWeight.w600,
-        color: AppColors.textColorPrimary,
+        color: AppColors.textPrimary,
       );
 
-  static TextStyle get textH4 => GoogleFonts.cormorantGaramond(
-        fontSize: 24,
-        height: 32 / 24,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textColorPrimary,
-      );
-
-  static TextStyle get textH5 => GoogleFonts.cormorantGaramond(
-        fontSize: 20,
-        height: 28 / 20,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textColorPrimary,
-      );
-
-  static TextStyle get textH6 => GoogleFonts.cormorantGaramond(
+  static TextStyle get textH4 => GoogleFonts.inter(
         fontSize: 18,
-        height: 24 / 18,
+        height: 26 / 18,
         fontWeight: FontWeight.w600,
-        color: AppColors.textColorPrimary,
+        color: AppColors.textPrimary,
+      );
+
+  static TextStyle get textH5 => GoogleFonts.inter(
+        fontSize: 16,
+        height: 24 / 16,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      );
+
+  static TextStyle get textH6 => GoogleFonts.inter(
+        fontSize: 14,
+        height: 20 / 14,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
       );
 
   static TextStyle get textBody => GoogleFonts.inter(
-        fontSize: 16,
-        height: 24 / 16,
-        color: AppColors.textColorSecondary,
+        fontSize: 14,
+        height: 22 / 14,
+        color: AppColors.textSecondary,
       );
 
   static TextStyle get textSmall => GoogleFonts.inter(
-        fontSize: 14,
-        height: 20 / 14,
-        color: AppColors.textColorSecondary,
+        fontSize: 13,
+        height: 18 / 13,
+        color: AppColors.textSecondary,
+      );
+
+  static TextStyle get textCaption => GoogleFonts.inter(
+        fontSize: 12,
+        height: 16 / 12,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textMuted,
       );
 
   // ============================================================================
-  // LEGACY TYPOGRAPHY ALIASES
+  // LEGACY ALIASES
   // ============================================================================
-  static TextStyle heading1 = textH4.copyWith(
-    color: AppColors.background,
+  static TextStyle heading1 = textH3.copyWith(
+    color: AppColors.textInverse,
     fontWeight: FontWeight.bold,
   );
 
-  static TextStyle heading2 = textH5.copyWith(color: AppColors.background);
+  static TextStyle heading2 = textH4.copyWith(color: AppColors.textInverse);
 
   static TextStyle bodyText = textBody.copyWith(
-    color: AppColors.background.withValues(alpha: 0.8),
+    color: AppColors.textSecondary,
   );
 
   static TextStyle bodyTextSmall = textSmall.copyWith(
-    color: AppColors.background.withValues(alpha: 0.6),
+    color: AppColors.textMuted,
   );
 
   static TextStyle buttonText = GoogleFonts.inter(
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.w600,
-    color: AppColors.primary,
+    color: AppColors.textInverse,
   );
+
+  // ============================================================================
+  // CARD DECORATION
+  // ============================================================================
+  static BoxDecoration get cardDecoration => BoxDecoration(
+        color: AppColors.bgCard,
+        borderRadius: BorderRadius.circular(radiusMd),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadowLight,
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      );
+
+  static BoxDecoration get cardDecorationHover => BoxDecoration(
+        color: AppColors.bgCard,
+        borderRadius: BorderRadius.circular(radiusMd),
+        border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.emerald.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      );
 }

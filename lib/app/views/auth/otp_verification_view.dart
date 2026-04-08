@@ -2,12 +2,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/values/app_colors.dart';
-import '../../../core/values/app_strings.dart';
 import '../../../core/values/app_styles.dart';
+import '../../../core/values/app_strings.dart';
 import '../../../core/widgets/custom_button.dart';
-import '../../../core/widgets/custom_text.dart';
 import '../../../core/widgets/custom_snackbar.dart';
+import '../../controllers/auth_controller.dart';
+import '../../data/services/auth_service.dart';
 import '../../routes/app_pages.dart';
 
 class OtpVerificationView extends StatefulWidget {
@@ -26,32 +28,33 @@ class _OtpVerificationViewState extends State<OtpVerificationView>
   final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
 
   late String _email;
+  late String _employeeId;
   bool _isLoading = false;
   int _resendCountdown = 60;
   Timer? _timer;
   bool _isForgotPasswordFlow = false;
+  bool _isEmailVerificationFlow = false;
+
+  final AuthService _authService = AuthService();
 
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
-  late Animation<Offset> _slideAnim;
 
   @override
   void initState() {
     super.initState();
     final args = Get.arguments as Map<String, dynamic>?;
     _email = args?['email'] ?? '';
+    _employeeId = args?['employee_id'] ?? '';
     _isForgotPasswordFlow = args?['isForgotPassword'] ?? false;
+    _isEmailVerificationFlow = args?['isEmailVerification'] ?? false;
     _startResendTimer();
 
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 500),
     );
     _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
-    _slideAnim = Tween<Offset>(
-      begin: const Offset(0, 0.08),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
   }
 
@@ -87,23 +90,31 @@ class _OtpVerificationViewState extends State<OtpVerificationView>
       CustomSnackBar.showError(message: AppStrings.enterValidOtp);
       return;
     }
-
     setState(() => _isLoading = true);
-
     try {
-      // TODO: Implement API call for OTP verification
-      await Future.delayed(const Duration(seconds: 2));
-
       if (_isForgotPasswordFlow) {
+        final resetToken = await _authService.verifyResetOtp(
+          email: _email,
+          code: _otp,
+        );
         CustomSnackBar.showSuccess(message: AppStrings.emailVerified);
-        Get.offNamed(Routes.CHANGE_PASSWORD, arguments: {'email': _email});
+        Get.offNamed(
+          Routes.CHANGE_PASSWORD,
+          arguments: {'reset_token': resetToken},
+        );
+      } else if (_isEmailVerificationFlow) {
+        await _authService.verifyOtp(email: _email, code: _otp);
+        // Refresh user so profile badge updates to verified
+        await Get.find<AuthController>().refreshUser();
+        CustomSnackBar.showSuccess(message: AppStrings.emailVerified);
+        Get.back(result: true);
       } else {
+        await _authService.verifyOtp(email: _email, code: _otp);
         CustomSnackBar.showSuccess(message: AppStrings.emailVerified);
-        await Future.delayed(const Duration(seconds: 1));
         Get.offAllNamed(Routes.SIGN_IN);
       }
     } catch (e) {
-      CustomSnackBar.showError(message: AppStrings.verificationFailed);
+      CustomSnackBar.showError(message: e.toString());
     } finally {
       setState(() => _isLoading = false);
     }
@@ -111,20 +122,21 @@ class _OtpVerificationViewState extends State<OtpVerificationView>
 
   Future<void> _resendOtp() async {
     if (_resendCountdown > 0) return;
-
     try {
-      // TODO: Implement API call for resend OTP
-      await Future.delayed(const Duration(seconds: 1));
-
+      if (_isForgotPasswordFlow) {
+        await _authService.forgotPassword(email: _email);
+      } else {
+        await _authService.resendOtp(email: _email);
+      }
       CustomSnackBar.showSuccess(message: AppStrings.otpResent);
       _startResendTimer();
     } catch (e) {
-      CustomSnackBar.showError(message: AppStrings.otpResendFailed);
+      CustomSnackBar.showError(message: e.toString());
     }
   }
 
   String get _maskedEmail {
-    if (_email.isEmpty) return '';
+    if (_email.isEmpty) return _employeeId;
     final parts = _email.split('@');
     if (parts.length != 2) return _email;
     final name = parts[0];
@@ -138,285 +150,215 @@ class _OtpVerificationViewState extends State<OtpVerificationView>
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: AppColors.BG_APP,
+      backgroundColor: AppColors.bgMain,
       body: SafeArea(
         child: Column(
           children: [
-            // Back button row
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.04,
-                vertical: 8,
-              ),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Get.back(),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppStyles.radiusSm),
-                        border: Border.all(
-                          color: Colors.grey.withValues(alpha: 0.2),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back,
-                        size: 20,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Scrollable content
+            _buildBackButton(size),
             Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: FadeTransition(
                   opacity: _fadeAnim,
-                  child: SlideTransition(
-                    position: _slideAnim,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: size.width * 0.08,
-                      ),
-                      child: Column(
-                        children: [
-                          SizedBox(height: size.height * 0.02),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: size.width * 0.08,
+                    ),
+                    child: Column(
+                      children: [
+                        SizedBox(height: size.height * 0.04),
 
-                          // Icon
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AppColors.PRIMARY_GOLD.withValues(
-                                alpha: 0.08,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    AppColors.champagne,
-                                    AppColors.bronze,
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.mail_outline_rounded,
-                                size: 28,
-                                color: Colors.white,
-                              ),
-                            ),
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: AppColors.emeraldLight,
+                            borderRadius: BorderRadius.circular(14),
                           ),
+                          child: const Icon(
+                            Icons.mail_outline_rounded,
+                            size: 28,
+                            color: AppColors.emerald,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
 
-                          SizedBox(height: size.height * 0.03),
-
-                          // Title
-                          CustomText(
-                            AppStrings.verifyEmail,
-                            fontSize: size.width * 0.065,
+                        Text(
+                          AppStrings.verifyEmail,
+                          style: GoogleFonts.inter(
+                            fontSize: 22,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.TEXT_PRIMARY,
-                            textAlign: TextAlign.center,
-                            fontFamily: 'Cormorant Garamond',
+                            color: AppColors.textPrimary,
                           ),
-
-                          SizedBox(height: size.height * 0.01),
-
-                          // Subtitle
-                          CustomText(
-                            AppStrings.otpSentTo,
-                            color: AppColors.TEXT_SECONDARY,
-                            textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          AppStrings.otpSentTo,
+                          style: GoogleFonts.inter(
                             fontSize: 13,
+                            color: AppColors.textSecondary,
                           ),
-                          const SizedBox(height: 4),
-                          CustomText(
-                            _maskedEmail,
-                            color: AppColors.TEXT_PRIMARY,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _maskedEmail,
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            textAlign: TextAlign.center,
-                            fontSize: 13,
+                            color: AppColors.textPrimary,
                           ),
+                        ),
 
-                          SizedBox(height: size.height * 0.045),
+                        SizedBox(height: size.height * 0.04),
 
-                          // OTP Input Fields
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(4, (index) {
-                              final hasValue =
-                                  _controllers[index].text.isNotEmpty;
-                              return Container(
-                                width: 56,
-                                height: 56,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: hasValue
-                                        ? AppColors.champagne
-                                        : AppColors.champagne.withValues(
-                                            alpha: 0.2,
-                                          ),
-                                    width: hasValue ? 1.8 : 1.2,
-                                  ),
-                                  boxShadow: hasValue
-                                      ? [
-                                          BoxShadow(
-                                            color: AppColors.champagne
-                                                .withValues(alpha: 0.15),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: KeyboardListener(
-                                  focusNode: FocusNode(),
-                                  onKeyEvent: (event) {
-                                    if (event is KeyDownEvent &&
-                                        event.logicalKey ==
-                                            LogicalKeyboardKey.backspace) {
-                                      if (_controllers[index].text.isEmpty &&
-                                          index > 0) {
-                                        _controllers[index - 1].clear();
-                                        _focusNodes[index - 1].requestFocus();
-                                        setState(() {});
-                                      }
-                                    }
-                                  },
-                                  child: TextFormField(
-                                    controller: _controllers[index],
-                                    focusNode: _focusNodes[index],
-                                    textAlign: TextAlign.center,
-                                    keyboardType: TextInputType.number,
-                                    maxLength: 1,
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: hasValue
-                                          ? AppColors.TEXT_PRIMARY
-                                          : AppColors.TEXT_MUTED,
-                                    ),
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.digitsOnly,
-                                    ],
-                                    decoration: const InputDecoration(
-                                      counterText: '',
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.zero,
-                                    ),
-                                    onChanged: (value) {
-                                      if (value.isNotEmpty && index < 3) {
-                                        _focusNodes[index + 1].requestFocus();
-                                      }
-                                      if (_otp.length == 4) {
-                                        FocusScope.of(context).unfocus();
-                                      }
-                                      setState(() {});
-                                    },
-                                  ),
-                                ),
-                              );
-                            }),
+                        // OTP Fields
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 24,
+                            horizontal: 20,
                           ),
-
-                          SizedBox(height: size.height * 0.015),
-
-                          // Timer indicator
-                          if (_resendCountdown > 0)
-                            TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 1.0, end: 0.0),
-                              duration: Duration(seconds: _resendCountdown),
-                              builder: (context, value, _) {
-                                return Column(
-                                  children: [
-                                    const SizedBox(height: 8),
-                                    SizedBox(
-                                      width: size.width * 0.5,
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(2),
-                                        child: LinearProgressIndicator(
-                                          value: _resendCountdown / 60,
-                                          minHeight: 3,
-                                          backgroundColor: AppColors.champagne
-                                              .withValues(alpha: 0.12),
-                                          valueColor:
-                                              const AlwaysStoppedAnimation(
-                                                AppColors.champagne,
-                                              ),
+                          decoration: AppStyles.cardDecoration,
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: List.generate(4, (index) {
+                                  final hasValue =
+                                      _controllers[index].text.isNotEmpty;
+                                  return Expanded(
+                                    child: Container(
+                                      height: 54,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.bgSection,
+                                        borderRadius: BorderRadius.circular(
+                                          AppStyles.radiusMd,
+                                        ),
+                                        border: Border.all(
+                                          color: hasValue
+                                              ? AppColors.emerald
+                                              : AppColors.border,
+                                          width: hasValue ? 1.5 : 1,
+                                        ),
+                                      ),
+                                      child: KeyboardListener(
+                                        focusNode: FocusNode(),
+                                        onKeyEvent: (event) {
+                                          if (event is KeyDownEvent &&
+                                              event.logicalKey ==
+                                                  LogicalKeyboardKey
+                                                      .backspace) {
+                                            if (_controllers[index]
+                                                    .text
+                                                    .isEmpty &&
+                                                index > 0) {
+                                              _controllers[index - 1].clear();
+                                              _focusNodes[index - 1]
+                                                  .requestFocus();
+                                              setState(() {});
+                                            }
+                                          }
+                                        },
+                                        child: TextFormField(
+                                          controller: _controllers[index],
+                                          focusNode: _focusNodes[index],
+                                          textAlign: TextAlign.center,
+                                          keyboardType: TextInputType.number,
+                                          maxLength: 1,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                          ],
+                                          decoration: const InputDecoration(
+                                            counterText: '',
+                                            border: InputBorder.none,
+                                            contentPadding: EdgeInsets.zero,
+                                          ),
+                                          onChanged: (value) {
+                                            if (value.isNotEmpty && index < 3) {
+                                              _focusNodes[index + 1]
+                                                  .requestFocus();
+                                            }
+                                            if (_otp.length == 4) {
+                                              FocusScope.of(context).unfocus();
+                                            }
+                                            setState(() {});
+                                          },
                                         ),
                                       ),
                                     ),
-                                  ],
-                                );
-                              },
-                            ),
-
-                          SizedBox(height: size.height * 0.04),
-
-                          // Verify Button
-                          CustomButton(
-                            text: AppStrings.verify,
-                            onPressed: _verify,
-                            isLoading: _isLoading,
-                            textColor: AppColors.TEXT_INVERTED,
-                          ),
-
-                          SizedBox(height: size.height * 0.03),
-
-                          // Resend section
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              CustomText(
-                                AppStrings.didntReceiveOtp,
-                                color: AppColors.TEXT_SECONDARY,
-                                fontSize: 12,
+                                  );
+                                }),
                               ),
-                              const SizedBox(width: 4),
-                              GestureDetector(
-                                onTap: _resendCountdown == 0
-                                    ? _resendOtp
-                                    : null,
-                                child: CustomText(
-                                  _resendCountdown > 0
-                                      ? '${AppStrings.resendIn} ${_resendCountdown}s'
-                                      : AppStrings.resendOtp,
-                                  color: _resendCountdown > 0
-                                      ? AppColors.TEXT_MUTED
-                                      : AppColors.PRIMARY_GOLD,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
+
+                              if (_resendCountdown > 0) ...[
+                                const SizedBox(height: 16),
+                                SizedBox(
+                                  width: size.width * 0.5,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(2),
+                                    child: LinearProgressIndicator(
+                                      value: _resendCountdown / 60,
+                                      minHeight: 3,
+                                      backgroundColor: AppColors.border,
+                                      valueColor: const AlwaysStoppedAnimation(
+                                        AppColors.emerald,
+                                      ),
+                                    ),
+                                  ),
                                 ),
+                              ],
+
+                              SizedBox(height: size.height * 0.03),
+
+                              CustomButton(
+                                text: AppStrings.verify,
+                                onPressed: _verify,
+                                isLoading: _isLoading,
                               ),
                             ],
                           ),
+                        ),
 
-                          SizedBox(height: size.height * 0.04),
-                        ],
-                      ),
+                        SizedBox(height: size.height * 0.03),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              AppStrings.didntReceiveOtp,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            GestureDetector(
+                              onTap: _resendCountdown == 0 ? _resendOtp : null,
+                              child: Text(
+                                _resendCountdown > 0
+                                    ? '${AppStrings.resendIn} ${_resendCountdown}s'
+                                    : AppStrings.resendOtp,
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: _resendCountdown > 0
+                                      ? AppColors.textMuted
+                                      : AppColors.emerald,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -424,6 +366,33 @@ class _OtpVerificationViewState extends State<OtpVerificationView>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildBackButton(Size size) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: size.width * 0.04, vertical: 8),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => Get.back(),
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppColors.bgCard,
+                borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(
+                Icons.arrow_back,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

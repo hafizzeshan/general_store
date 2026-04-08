@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/values/app_colors.dart';
 import '../../../core/values/app_strings.dart';
-import '../../../core/values/app_styles.dart';
-import '../../../core/widgets/custom_text.dart';
+import '../../controllers/auth_controller.dart';
 import '../../routes/app_pages.dart';
 
 class SplashView extends StatefulWidget {
@@ -22,34 +22,36 @@ class _SplashViewState extends State<SplashView>
   @override
   void initState() {
     super.initState();
-
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1000),
     );
-
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
-      ),
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
+    _scaleAnim = Tween<double>(begin: 0.85, end: 1.0).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOutBack),
     );
-
-    _scaleAnim = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
-      ),
-    );
-
     _animController.forward();
-
-    _navigateToAuth();
+    _navigateNext();
   }
 
-  Future<void> _navigateToAuth() async {
-    await Future.delayed(const Duration(seconds: 3));
-    Get.offAllNamed(Routes.SIGN_IN);
+  Future<void> _navigateNext() async {
+    final authController = Get.find<AuthController>();
+
+    // Wait for auth check to finish (token validation against server)
+    await Future.doWhile(() async {
+      if (!authController.isLoading.value) return false;
+      await Future.delayed(const Duration(milliseconds: 100));
+      return true;
+    });
+
+    // Ensure minimum splash duration of 2 seconds
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (authController.isLoggedIn.value) {
+      Get.offAllNamed(Routes.HOME);
+    } else {
+      Get.offAllNamed(Routes.SIGN_IN);
+    }
   }
 
   @override
@@ -63,7 +65,6 @@ class _SplashViewState extends State<SplashView>
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: AppColors.BG_APP,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -71,85 +72,75 @@ class _SplashViewState extends State<SplashView>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.pearl, AppColors.cream, AppColors.pearl],
+            colors: [AppColors.bgMain, Color(0xFFE2E8F0), AppColors.bgMain],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
               const Spacer(flex: 3),
-
-              // Logo with loader
               FadeTransition(
                 opacity: _fadeAnim,
                 child: ScaleTransition(
                   scale: _scaleAnim,
                   child: Column(
                     children: [
-                      // App logo
+                      // App Icon
                       Container(
-                        width: size.width * 0.3,
-                        height: size.width * 0.3,
+                        width: 80,
+                        height: 80,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+                          color: AppColors.emerald,
+                          borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.champagne.withValues(
-                                alpha: 0.15,
-                              ),
-                              blurRadius: 30,
-                              spreadRadius: 5,
+                              color: AppColors.emerald.withValues(alpha: 0.3),
+                              blurRadius: 24,
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/icon/app_logo.png',
-                            fit: BoxFit.cover,
-                          ),
+                        child: const Icon(
+                          Icons.store_rounded,
+                          size: 40,
+                          color: Colors.white,
                         ),
                       ),
-
-                      SizedBox(height: size.height * 0.04),
+                      SizedBox(height: size.height * 0.035),
 
                       // App Name
-                      CustomText(
+                      Text(
                         AppStrings.appName,
-                        fontSize: size.width * 0.09,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.TEXT_PRIMARY,
-                        textAlign: TextAlign.center,
-                        fontFamily: 'Cormorant Garamond',
-                        letterSpacing: 4,
+                        style: GoogleFonts.inter(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                          letterSpacing: 2,
+                        ),
                       ),
-
-                      SizedBox(height: size.height * 0.015),
+                      const SizedBox(height: 8),
 
                       // Tagline
-                      CustomText(
+                      Text(
                         AppStrings.splashTagline,
-                        color: AppColors.TEXT_SECONDARY,
-                        textAlign: TextAlign.center,
-                        style: AppStyles.textBody,
-                        letterSpacing: 1.5,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                          letterSpacing: 0.5,
+                        ),
                       ),
+                      SizedBox(height: size.height * 0.04),
 
-                      SizedBox(height: size.height * 0.03),
-
-                      // Horizontal loader
+                      // Loader
                       SizedBox(
-                        width: size.width * 0.35,
-                        height: 4,
+                        width: 120,
+                        height: 3,
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            AppStyles.radiusFull,
-                          ),
-                          child: LinearProgressIndicator(
-                            backgroundColor: AppColors.champagne.withValues(
-                              alpha: 0.15,
-                            ),
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              AppColors.champagne,
+                          borderRadius: BorderRadius.circular(10),
+                          child: const LinearProgressIndicator(
+                            backgroundColor: Color(0xFFE2E8F0),
+                            valueColor: AlwaysStoppedAnimation(
+                              AppColors.emerald,
                             ),
                           ),
                         ),
@@ -158,37 +149,54 @@ class _SplashViewState extends State<SplashView>
                   ),
                 ),
               ),
-
               const Spacer(flex: 2),
-
-              // Bottom text
               FadeTransition(
                 opacity: _fadeAnim,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: size.width * 0.1),
+                  padding: EdgeInsets.symmetric(horizontal: size.width * 0.12),
                   child: Column(
                     children: [
-                      // Gold divider
-                      Container(
-                        width: size.width * 0.15,
-                        height: 1.5,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(1),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 12,
+                            color: AppColors.textMuted,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'End-to-End Encrypted',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          const Icon(
+                            Icons.verified_user_outlined,
+                            size: 12,
+                            color: AppColors.textMuted,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Secure Storage',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: size.height * 0.025),
+                      Text(
+                        'G STORE v1.0.0',
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          color: AppColors.textMuted.withValues(alpha: 0.6),
                         ),
                       ),
-
-                      SizedBox(height: size.height * 0.025),
-
-                      CustomText(
-                        AppStrings.splashDescription,
-                        color: AppColors.TEXT_MUTED,
-                        textAlign: TextAlign.center,
-                        fontSize: 12,
-                        lineHeight: 1.6,
-                      ),
-
-                      SizedBox(height: size.height * 0.04),
+                      SizedBox(height: size.height * 0.03),
                     ],
                   ),
                 ),

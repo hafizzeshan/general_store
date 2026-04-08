@@ -8,9 +8,9 @@ class CustomLoader extends StatelessWidget {
 
   const CustomLoader({
     super.key,
-    this.size = 40,
+    this.size = 36,
     this.color,
-    this.strokeWidth = 3,
+    this.strokeWidth = 2.5,
   });
 
   @override
@@ -20,7 +20,7 @@ class CustomLoader extends StatelessWidget {
         width: size,
         height: size,
         child: CircularProgressIndicator(
-          color: color ?? AppColors.PRIMARY_GOLD,
+          color: color ?? AppColors.emerald,
           strokeWidth: strokeWidth,
         ),
       ),
@@ -29,7 +29,7 @@ class CustomLoader extends StatelessWidget {
 
   static Widget fullScreen({Color? backgroundColor}) {
     return Container(
-      color: backgroundColor ?? Colors.black.withValues(alpha: 0.3),
+      color: backgroundColor ?? Colors.black.withValues(alpha: 0.2),
       child: const Center(
         child: CustomLoader(),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../values/app_colors.dart';
 import '../values/app_styles.dart';
 
@@ -15,6 +16,7 @@ class CustomButton extends StatelessWidget {
   final String? fontFamily;
   final IconData? icon;
   final bool iconAtEnd;
+  final bool outlined;
 
   const CustomButton({
     super.key,
@@ -24,42 +26,54 @@ class CustomButton extends StatelessWidget {
     this.gradient,
     this.textColor,
     this.width,
-    this.height = 45,
+    this.height = 48,
     this.isLoading = false,
     this.fontSize,
     this.fontFamily,
     this.icon,
     this.iconAtEnd = false,
+    this.outlined = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bool useGradient = color == null;
-    final Gradient? effectiveGradient = useGradient
-        ? (gradient ?? AppColors.primaryGradient)
-        : null;
+    if (outlined) {
+      return SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: OutlinedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            side: BorderSide(color: color ?? AppColors.emerald),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+            ),
+          ),
+          child: _buildChild(textColor ?? color ?? AppColors.emerald),
+        ),
+      );
+    }
 
     return SizedBox(
       width: width ?? double.infinity,
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: effectiveGradient,
+          gradient: color == null ? (gradient ?? AppColors.primaryGradient) : null,
           color: color,
-          borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+          borderRadius: BorderRadius.circular(AppStyles.radiusMd),
           boxShadow: [
             if (!isLoading)
               BoxShadow(
-                color: AppColors.SHADOW_MEDIUM,
+                color: (color ?? AppColors.emerald).withValues(alpha: 0.25),
                 offset: const Offset(0, 4),
-                blurRadius: 16,
+                blurRadius: 12,
               ),
           ],
         ),
         child: MaterialButton(
           onPressed: isLoading ? null : onPressed,
           color: Colors.transparent,
-          textColor: textColor ?? AppColors.textColorInverse,
           elevation: 0,
           highlightElevation: 0,
           hoverElevation: 0,
@@ -67,39 +81,45 @@ class CustomButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppStyles.radiusMd),
           ),
-          child: isLoading
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    color: AppColors.surface,
-                    strokeWidth: 2,
-                  ),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null && !iconAtEnd) ...[
-                      Icon(icon, color: textColor ?? Colors.white, size: 18),
-                      const SizedBox(width: 8),
-                    ],
-                    Text(
-                      text,
-                      style: AppStyles.buttonText.copyWith(
-                        color: textColor ?? AppColors.textColorInverse,
-                        fontSize: fontSize ?? 16,
-                        letterSpacing: 16 * 0.03,
-                        fontFamily: fontFamily,
-                      ),
-                    ),
-                    if (icon != null && iconAtEnd) ...[
-                      const SizedBox(width: 8),
-                      Icon(icon, color: textColor ?? Colors.white, size: 18),
-                    ],
-                  ],
-                ),
+          child: _buildChild(textColor ?? AppColors.textInverse),
         ),
       ),
+    );
+  }
+
+  Widget _buildChild(Color effectiveTextColor) {
+    if (isLoading) {
+      return SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(
+          color: effectiveTextColor,
+          strokeWidth: 2,
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null && !iconAtEnd) ...[
+          Icon(icon, color: effectiveTextColor, size: 18),
+          const SizedBox(width: 8),
+        ],
+        Text(
+          text,
+          style: GoogleFonts.inter(
+            color: effectiveTextColor,
+            fontSize: fontSize ?? 15,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
+        ),
+        if (icon != null && iconAtEnd) ...[
+          const SizedBox(width: 8),
+          Icon(icon, color: effectiveTextColor, size: 18),
+        ],
+      ],
     );
   }
 }
